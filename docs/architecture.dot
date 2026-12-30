@@ -1,0 +1,43 @@
+digraph G {
+  rankdir=LR;
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.55, bgcolor="white", pad=0.25];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#f4f6f8", color="#5b6470", penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=9, color="#5b6470"];
+
+  subgraph cluster_train {
+    label="Training (offline, GPU)  rl/"; style="rounded,dashed"; color="#e07b39"; fontcolor="#e07b39";
+    env  [label="SteppingEnv\n8192 parallel envs (torch)\nLIPM step-to-step physics\npushes · latency · noise", fillcolor="#fff4ec"];
+    dr   [label="Domain randomisation\nCoM height 0.68–0.92 m\nlatency 0–60 ms\nplacement / sensor noise", fillcolor="#fff4ec"];
+    ppo  [label="PPO\n(GAE, clipped, adaptive LR)\n~75 s on RTX 5080", fillcolor="#fff4ec"];
+    cuda [label="Fused CUDA kernel\n(same env step)\n1.8e10 steps/s", fillcolor="#fff4ec"];
+    dr -> env; env -> ppo [label="rollouts"]; ppo -> env [label="actions"];
+    cuda -> env [style=dotted, label="verified\nequal", dir=both];
+  }
+
+  export [label="policy_dr.npz\n(actor weights,\n13-D obs incl. history)", shape=note, fillcolor="#ffffff"];
+  ppo -> export [label="export"];
+
+  subgraph cluster_rt {
+    label="Real-time stack (200 Hz, numpy only)  hlm/"; style="rounded"; color="#76b900"; fontcolor="#4d7a00";
+    planner [label="FootstepPlanner\nstand · shift · walk · settle\nLIPM CoM flow, swing trajectories\nfall detection (capture point)", fillcolor="#f1f8e6"];
+    ctrl    [label="Footstep controller\nRL policy  |  DCM baseline\n16 µs / decision", fillcolor="#f1f8e6"];
+    wbc     [label="Task-priority WBC (28 DoF)\n1  feet 6D ×2\n2  CoM 3D\n3  pelvis orient. + hand 3D\n4  posture\njoint limits: saturate & re-solve", fillcolor="#f1f8e6"];
+    planner -> ctrl [label="obs at\ntouchdown"]; ctrl -> planner [label="(u_x, u_y, T)"];
+    planner -> wbc [label="CoM + foot\nreferences"];
+  }
+  export -> ctrl;
+
+  manip [label="Manipulation goals\nhand target, CoM height", fillcolor="#ffffff"];
+  manip -> wbc;
+
+  cpp [label="C++17 / Eigen port\n29 µs / tick (1 kHz ready)\nchecked vs Python 4e-11", fillcolor="#eef3fa", color="#4f7cac"];
+  wbc -> cpp [style=dotted, label="same model\n(generated header)", dir=both];
+
+  subgraph cluster_ros {
+    label="ROS 2 Humble  ros2/"; style="rounded"; color="#4f7cac"; fontcolor="#4f7cac";
+    node_ [label="wbc_node\n/cmd_vel /hand_target /push  →\n/joint_states  TF  /footsteps\n/diagnostics", fillcolor="#eef3fa"];
+    rsp   [label="robot_state_publisher\n(URDF generated from hlm)", fillcolor="#eef3fa"];
+    node_ -> rsp [label="/joint_states"];
+  }
+  wbc -> node_ [label="q, base pose"];
+}

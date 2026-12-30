@@ -1,0 +1,46 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 0.25
+      Plane Cell Count: 24
+      Reference Frame: <Fixed Frame>
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Footsteps
+      Enabled: true
+      Topic:
+        Value: /footsteps
+  Enabled: true
+  Global Options:
+    Fixed Frame: world
+    Background Color: 240; 242; 245
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 4.0
+      Focal Point:
+        X: 1.0
+        Y: 0.0
+        Z: 0.7
+      Pitch: 0.35
+      Yaw: 5.2
+      Target Frame: pelvis
+Window Geometry:
+  Height: 800
+  Width: 1200

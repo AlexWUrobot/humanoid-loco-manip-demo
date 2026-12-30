@@ -1,0 +1,13 @@
+impl,num_envs,steps_per_sec
+cuda_kernel,1024,2.492503e+08
+cpp_single_thread,1024,2.795043e+07
+cuda_kernel,4096,1.000000e+09
+cpp_single_thread,4096,2.857690e+07
+cuda_kernel,16384,4.000156e+09
+cpp_single_thread,16384,2.865979e+07
+cuda_kernel,65536,1.064920e+10
+cpp_single_thread,65536,2.768786e+07
+cuda_kernel,262144,1.826635e+10
+cpp_single_thread,262144,2.693876e+07
+cuda_kernel,1048576,7.914641e+09
+cuda_kernel,4194304,4.568339e+09

@@ -1,0 +1,64 @@
+{
+ "PPO + DR footstep policy": {
+  "fell": false,
+  "footsteps": 29,
+  "com_err_rms_mm": 1.0607883341979194,
+  "com_err_max_mm": 2.985899430147799,
+  "foot_err_max_mm": 12.308903158601018,
+  "stance_slip_max_mm": 0.4654423315244778,
+  "hand_err_final_mm": 1.7792520103787426e-11,
+  "joint_limit_violation_rad": 0.0,
+  "frames_with_locked_joints": 630,
+  "wbc_solve_us_mean": 506.3776194230851,
+  "wbc_solve_us_p99": 1006.4101964235304,
+  "events": [
+   [
+    0.5,
+    "walk: cmd vx = 0.35 m/s"
+   ],
+   [
+    3.0,
+    "push [0.0, 0.3] m/s"
+   ],
+   [
+    7.84,
+    "stop at the table"
+   ],
+   [
+    10.15,
+    "reach: crouch + right hand to cup"
+   ],
+   [
+    12.45,
+    "grasp + lift"
+   ]
+  ]
+ },
+ "analytic DCM stepping": {
+  "fell": true,
+  "footsteps": 6,
+  "com_err_rms_mm": 1.6450118108876397,
+  "com_err_max_mm": 4.928719586578978,
+  "foot_err_max_mm": 10.464741381976795,
+  "stance_slip_max_mm": 0.2312914814430729,
+  "hand_err_final_mm": null,
+  "joint_limit_violation_rad": 0.0,
+  "frames_with_locked_joints": 25,
+  "wbc_solve_us_mean": 373.2610922871214,
+  "wbc_solve_us_p99": 507.19727063551437,
+  "events": [
+   [
+    0.5,
+    "walk: cmd vx = 0.35 m/s"
+   ],
+   [
+    3.0,
+    "push [0.0, 0.3] m/s"
+   ],
+   [
+    3.7,
+    "FALL: capture point out of reach"
+   ]
+  ]
+ }
+}

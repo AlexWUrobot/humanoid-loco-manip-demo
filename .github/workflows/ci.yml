@@ -1,0 +1,38 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: pip install -r requirements.txt && pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pytest -q
+      - name: short CPU training smoke test
+        run: python -m rl.train --only dr --iters 3 --envs 512 --device cpu --out /tmp/pol
+  cpp:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libeigen3-dev
+      - run: cmake -S cpp -B cpp/build && cmake --build cpp/build -j
+      - run: ./cpp/build/bench_wbc cpp/test_vectors.txt   # fails if C++ and Python WBC disagree
+  ros2:
+    runs-on: ubuntu-22.04
+    container: ros:humble-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update && apt-get install -y python3-numpy ros-humble-robot-state-publisher ros-humble-tf2-ros
+      - shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          cd ros2 && colcon build --symlink-install
+          source install/setup.bash
+          export HLM_ROOT=$GITHUB_WORKSPACE
+          timeout 10 ros2 run humanoid_loco_manip_ros wbc_node &
+          sleep 6
+          timeout 5 ros2 topic echo --once /joint_states | head -5
